@@ -8,7 +8,10 @@ entity ALU is
         data2   : in  std_logic_vector(31 downto 0);
         aluop   : in  std_logic_vector(3 downto 0);
         dataout : out std_logic_vector(31 downto 0);
-        zflag   : out std_logic
+        zflag   : out std_logic;
+        nflag   : out std_logic;
+        vflag   : out std_logic;
+        cflag   : out std_logic
     );
 end entity ALU;
 
@@ -22,7 +25,6 @@ begin
     d2   <= not data2 when aluop(2) = '1' else data2;
     c    <= (0 => aluop(2), others => '0');
 
-    -- Sign-extend to 33 bits so signed subtraction (A - B) never overflows
     temp <= unsigned(d1(31) & d1) + unsigned(d2(31) & d2) + c;
 
     s <= d1 and d2 when aluop(1 downto 0) = "00" else
@@ -32,6 +34,9 @@ begin
 
     dataout <= s;
     zflag   <= '1' when s = x"00000000" else '0';
+    nflag   <= s(31);
+    vflag   <= '1' when (aluop(1 downto 0) = "10" and d1(31) = d2(31) and s(31) /= d1(31)) else '0';
+    cflag   <= temp(32);
 
 
 end architecture behavioral;

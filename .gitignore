@@ -7,6 +7,13 @@ vsim.wlf
 *.mti
 *.mpf
 
+# GHDL / ASUsim / Build Artifacts
+*.o
+*.exe
+*.cf
+*.vcd
+build/
+
 # Quartus Prime
 db/
 incremental_db/

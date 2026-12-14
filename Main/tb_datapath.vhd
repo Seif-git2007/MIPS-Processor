@@ -1,41 +1,49 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
-use IEEE.NUMERIC_STD.ALL;
 
 entity tb_datapath is
-end entity tb_datapath;
+end tb_datapath;
 
-architecture sim of tb_datapath is
-    signal clk          : std_logic := '0';
-    signal reset        : std_logic := '0';
-    signal instr        : std_logic_vector(31 downto 0) := (others => '0');
-    signal aluoperation : std_logic_vector(3 downto 0)  := (others => '0');
-    signal zero         : std_logic;
-    signal regwrite     : std_logic := '0';
-    signal aluout       : std_logic_vector(31 downto 0);
-    signal sim_done     : boolean   := false;
-
-    constant clk_period : time := 10 ns;
+architecture behavior of tb_datapath is
+    signal clk       : STD_LOGIC := '0';
+    signal reset     : STD_LOGIC := '0';
+    signal instr     : STD_LOGIC_VECTOR(31 downto 0) := (others => '0');
+    signal readdata  : STD_LOGIC_VECTOR(31 downto 0) := (others => '0');
+    signal regdst    : STD_LOGIC_VECTOR(1 downto 0) := "00";
+    signal jump      : STD_LOGIC_VECTOR(1 downto 0) := "00";
+    signal branch    : STD_LOGIC_VECTOR(2 downto 0) := "000";
+    signal memtoreg  : STD_LOGIC_VECTOR(1 downto 0) := "00";
+    signal aluop     : STD_LOGIC_VECTOR(1 downto 0) := "00";
+    signal alusrc    : STD_LOGIC := '0';
+    signal regwrite  : STD_LOGIC := '0';
+    signal pc        : STD_LOGIC_VECTOR(31 downto 0);
+    signal aluout    : STD_LOGIC_VECTOR(31 downto 0);
+    signal writedata : STD_LOGIC_VECTOR(31 downto 0);
+    constant clk_period : time := 100 ns;
 begin
     uut: entity work.datapath
         port map (
-            clk          => clk,
-            reset        => reset,
-            instr        => instr,
-            aluoperation => aluoperation,
-            zero         => zero,
-            regwrite     => regwrite,
-            aluout       => aluout
+            clk       => clk,
+            reset     => reset,
+            instr     => instr,
+            readdata  => readdata,
+            regdst    => regdst,
+            jump      => jump,
+            branch    => branch,
+            memtoreg  => memtoreg,
+            aluop     => aluop,
+            alusrc    => alusrc,
+            regwrite  => regwrite,
+            pc        => pc,
+            aluout    => aluout,
+            writedata => writedata
         );
 
-    -- Clock process stops automatically when simulation finishes
     clk_process: process
     begin
-        while not sim_done loop
-            clk <= '0';
-            wait for clk_period / 2;
-            clk <= '1';
-            wait for clk_period / 2;
+        for i in 1 to 10 loop
+            clk <= '0'; wait for clk_period / 2;
+            clk <= '1'; wait for clk_period / 2;
         end loop;
         wait;
     end process;
@@ -43,54 +51,43 @@ begin
     stim_proc: process
     begin
         reset <= '1';
-        wait for clk_period;
+        wait for clk_period / 2 - 10 ns;
         reset <= '0';
+
+        instr    <= x"20020005";
+        regdst   <= "00"; jump <= "00"; branch <= "000"; memtoreg <= "00";
+        aluop    <= "00"; alusrc <= '1'; regwrite <= '1';
         wait for clk_period;
 
-        -- nor $1, $0, $0 (0x00000827)
-        instr        <= x"00000827";
-        aluoperation <= "1100";
-        regwrite     <= '1';
+        instr    <= x"2003000C";
         wait for clk_period;
 
-        -- sub $2, $0, $1 (0x00011022)
-        instr        <= x"00011022";
-        aluoperation <= "0110";
-        regwrite     <= '1';
+        instr    <= x"00432020";
+        regdst   <= "01"; aluop <= "10"; alusrc <= '0';
         wait for clk_period;
 
-        -- add $3, $2, $2 (0x00421820)
-        instr        <= x"00421820";
-        aluoperation <= "0010";
-        regwrite     <= '1';
+        instr    <= x"008228AC";
+        regdst   <= "01"; memtoreg <= "01"; aluop <= "00"; alusrc <= '0';
+        readdata <= x"00000063";
         wait for clk_period;
 
-        -- or $4, $3, $2 (0x00622025)
-        instr        <= x"00622025";
-        aluoperation <= "0001";
-        regwrite     <= '1';
+        instr    <= x"10430002";
+        regwrite <= '0'; branch <= "011"; aluop <= "01"; alusrc <= '0';
         wait for clk_period;
 
-        -- and $5, $4, $2 (0x00822824)
-        instr        <= x"00822824";
-        aluoperation <= "0000";
-        regwrite     <= '1';
+        instr    <= x"48400000";
+        branch   <= "000"; jump <= "11"; readdata <= x"00000040";
         wait for clk_period;
 
-        -- slt $6, $2, $3 (0x0043302A)
-        instr        <= x"0043302A";
-        aluoperation <= "0111";
-        regwrite     <= '1';
+        instr    <= x"4C400000";
+        regdst   <= "10"; memtoreg <= "10"; regwrite <= '1'; jump <= "11"; readdata <= x"00000080";
         wait for clk_period;
 
-        -- sub $7, $3, $3 (0x00633822)
-        instr        <= x"00633822";
-        aluoperation <= "0110";
-        regwrite     <= '1';
+        instr    <= x"00403009";
+        regdst   <= "01"; memtoreg <= "10"; regwrite <= '1'; jump <= "10";
         wait for clk_period;
 
         regwrite <= '0';
-        sim_done <= true; -- Terminates the clock and stops the simulation cleanly!
         wait;
     end process;
-end architecture sim;
+end behavior;
