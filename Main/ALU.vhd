@@ -36,7 +36,7 @@ begin
     zflag   <= '1' when s = x"00000000" else '0';
     nflag   <= s(31);
     vflag   <= '1' when (aluop(1 downto 0) = "10" and d1(31) = d2(31) and s(31) /= d1(31)) else '0';
-    cflag   <= temp(32);
+    cflag   <= (temp(32) xor d1(31) xor d2(31)) when aluop(1 downto 0) = "10" else '0';
 
 
 end architecture behavioral;

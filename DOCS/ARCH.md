@@ -140,4 +140,4 @@ Takes `Branch (2 downto 0)` and `N, Z, C, V` from `ALU`, outputs `PCSrc`:
 2. **Bonus Test Cases:**
    - Verify `lwr`, `bne`, `blt`, `bge`, `ble`, `bgt` (including negative/overflow edge cases), `jm`, `jalm` (verify `$ra = PC+4`), and `jalr` (verify `$rd = PC+4`).
 3. **Simulation Safety:**
-   - All testbenches MUST include a `sim_done` boolean flag to halt the clock cleanly when tests finish (prevents runaway `.vcd` files).
+   - All clocked testbenches MUST bound the clock process with a finite `for` loop followed by `wait;` (matching Lab 4's GHDL convention) so simulations terminate cleanly and prevent runaway `.vcd`/`.ghw` files.

@@ -8,11 +8,21 @@ architecture behavior of tb_RegisterFile is
     signal read_sel1, read_sel2, write_sel : std_logic_vector(4 downto 0) := (others => '0');
     signal write_ena : std_logic := '0';
     signal clk       : std_logic := '0';
-    signal write_data, data1, data2 : std_logic_vector(31 downto 0) := (others => '0');
+    signal write_data : std_logic_vector(31 downto 0) := (others => '0');
+    signal data1, data2 : std_logic_vector(31 downto 0);
     constant clk_period : time := 100 ns;
 begin
     uut: entity work.RegisterFile
-        port map (read_sel1, read_sel2, write_sel, write_ena, clk, write_data, data1, data2);
+        port map (
+            read_sel1  => read_sel1,
+            read_sel2  => read_sel2,
+            write_sel  => write_sel,
+            write_ena  => write_ena,
+            clk        => clk,
+            write_data => write_data,
+            data1      => data1,
+            data2      => data2
+        );
 
     clk_process: process
     begin

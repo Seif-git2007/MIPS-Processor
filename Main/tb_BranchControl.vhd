@@ -61,6 +61,9 @@ begin
         zflag <= '1'; nflag <= '0'; vflag <= '0';
         wait for 100 ns;
 
+        branch <= "000"; zflag <= '0'; nflag <= '0'; vflag <= '0';
+        wait for 100 ns;
+
         wait;
     end process;
 end behavior;

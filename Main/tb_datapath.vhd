@@ -66,28 +66,32 @@ begin
         regdst   <= "01"; aluop <= "10"; alusrc <= '0';
         wait for clk_period;
 
-        instr    <= x"008228AC";
+        instr    <= x"0082282C";
         regdst   <= "01"; memtoreg <= "01"; aluop <= "00"; alusrc <= '0';
         readdata <= x"00000063";
         wait for clk_period;
 
-        instr    <= x"10430002";
+        instr    <= x"40430002";
         regwrite <= '0'; branch <= "011"; aluop <= "01"; alusrc <= '0';
         wait for clk_period;
 
-        instr    <= x"48400000";
-        branch   <= "000"; jump <= "11"; readdata <= x"00000040";
+        instr    <= x"48400004";
+        branch   <= "000"; jump <= "11"; aluop <= "00"; alusrc <= '1';
+        readdata <= x"00000040";
         wait for clk_period;
 
-        instr    <= x"4C400000";
-        regdst   <= "10"; memtoreg <= "10"; regwrite <= '1'; jump <= "11"; readdata <= x"00000080";
+        instr    <= x"4C400008";
+        regdst   <= "10"; memtoreg <= "10"; regwrite <= '1'; jump <= "11";
+        aluop    <= "00"; alusrc <= '1'; readdata <= x"00000080";
         wait for clk_period;
 
         instr    <= x"00403009";
         regdst   <= "01"; memtoreg <= "10"; regwrite <= '1'; jump <= "10";
+        aluop    <= "00"; alusrc <= '0';
         wait for clk_period;
 
-        regwrite <= '0';
+        instr    <= (others => '0');
+        jump     <= "00"; branch <= "000"; regwrite <= '0';
         wait;
     end process;
 end behavior;

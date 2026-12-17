@@ -32,6 +32,9 @@ begin
         funct <= "101010"; wait for 100 ns;
         funct <= "100111"; wait for 100 ns;
 
+        aluop <= "00"; funct <= (others => '0');
+        wait for 100 ns;
+
         wait;
     end process;
 end behavior;

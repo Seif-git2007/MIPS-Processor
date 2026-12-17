@@ -67,6 +67,8 @@ begin
 
         opcode <= "111111"; funct <= "000000"; wait for 100 ns;
 
+        opcode <= "000000"; funct <= "000000"; wait for 100 ns;
+
         wait;
     end process;
 end behavior;
